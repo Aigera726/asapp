@@ -6,7 +6,8 @@ function load(file,deps={},extra=''){
 }
 const delivery=load('src/lib/sync-delivery.ts');
 const raw=(id,assignment='active',photo)=>({id,assignment_id:assignment,reported_quantity:2,resource_usage:'[]',photo_uri:photo||null,sync_status:'pending_sync',created_at:1,updated_at:1,_status:'created',_changed:''});
-function fixture(rows,{uploadFail=false,rejectIds=[],duringPush,clearCache,other={}}={}){
+const refusals=load('src/lib/report-refusals.ts');
+function fixture(rows,{uploadFail=false,rejectIds=[],duringPush,clearCache,other={},held={}}={}){
  const tables={reports:rows,...other},writes=[],uploads=[],issues=[];let failPhoto=uploadFail;
  const models={};
  const model=(table,r)=>models[table+':'+r.id]||=(
@@ -33,7 +34,7 @@ function fixture(rows,{uploadFail=false,rejectIds=[],duringPush,clearCache,other
   '@nozbe/watermelondb/sync':{synchronize},'./index':{database},'@/lib/legacyWriteOffCleanup':{removeRetiredWriteOffs:async()=>{},RETIRED_WRITE_OFF_IDS:new Set()},
   '@/lib/supabase':{supabase},'@/lib/demoData':{isDemoId:()=>false,referencesDemoData:()=>false},'./assignmentPolicy':{},
   '@/lib/sync-delivery':delivery,'@/lib/report-photo':{localReportPhoto:uri=>typeof uri==='string'&&/^(file|content|blob|data):/.test(uri),reportPhotoBytes:async()=>new Uint8Array([1,2,3])},
-  '@/store/syncStore':{useSyncStore:{getState:()=>({setIssues:value=>{issues.splice(0,issues.length,...value);}})}},'./safe-reset':{clearDeliveredCache:async()=>clearCache?.()}
+  '@/store/syncStore':{useSyncStore:{getState:()=>({refusals:held,setIssues:value=>{issues.splice(0,issues.length,...value);}})}},'@/lib/report-refusals':refusals,'./safe-reset':{clearDeliveredCache:async()=>clearCache?.()}
  },'\nexport { mapToChanges };');
  return {api,tables,writes,uploads,issues,setPhotoFailure:v=>{failPhoto=v;}};
 }
@@ -95,4 +96,12 @@ test('native camera photos are copied into durable document storage before queue
  const photo=load('src/lib/report-photo.ts',{'expo-file-system':{Directory,File,Paths:{document:'file:///documents'}},'react-native':{Platform:{OS:'ios'}}});
  assert.equal(await photo.preserveReportPhoto('file:///camera/cache.jpg','report-id'),'file:///documents/report-photos/report-id.jpg');assert.equal(copies.length,1);
  assert.equal(await photo.preserveReportPhoto(null,'report-id'),null);assert.equal(await photo.preserveReportPhoto('https://photos.invalid/existing.jpg','report-id'),'https://photos.invalid/existing.jpg');
+});
+
+test('a report the server refused (over the limit) is not sent again by itself; a contract-price refusal is',async()=>{
+ const f=fixture([raw('over'),raw('price'),raw('good')],{held:{over:{code:'overLimit',at:1},price:{code:'contractPrice',at:1}}});
+ await f.api.syncDatabase();
+ assert.deepEqual(f.writes.map(w=>w.record.id),['price','good']);
+ assert.equal(f.tables.reports[0]._status,'created','held report stays on the phone, unsent');
+ assert.deepEqual(f.issues,[],'holding is not a new delivery issue');
 });
