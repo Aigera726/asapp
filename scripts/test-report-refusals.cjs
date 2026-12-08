@@ -15,6 +15,9 @@ test('server refusal vs lost connection',()=>{
   assert.equal(refusalOf(issue({code:'assignment'})),'assignment');
   assert.equal(refusalOf(issue({code:'photo'})),null);
   assert.equal(refusalOf(issue({table:'purchase_requests',serverCode:'P0001'})),null);
+  assert.equal(refusalOf(issue({serverCode:'22023',detail:'В договоре не рассчитано распределение тендерной суммы по работам.'})),'contractPrice');
+  assert.equal(refusalOf(issue({serverCode:'22023',detail:'В договоре не задана корректная сумма работы.'})),'contractPrice');
+  assert.equal(refusalOf(issue({serverCode:'22023',detail:'По отчёту уже принято решение в ERP. Изменение объёма недоступно.'})),'decided');
 });
 
 test('refusals of a new push add to the saved ones; a connection error keeps the earlier refusal',()=>{
