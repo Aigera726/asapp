@@ -107,6 +107,15 @@ function TasksScreen({ route }: Props) {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(initialProjectId || null);
   const [selectedContractId, setSelectedContractId] = useState<string | null>(null);
 
+  // Экран задач не пересоздаётся при переходе с другой карточки проекта: применяем новый проект
+  // из параметров, иначе оставался отфильтрованным первый открытый проект.
+  useEffect(() => {
+    if (route.params?.projectId === undefined) return;
+    setSelectedProjectId(route.params.projectId || null);
+    setSelectedObjectId(null);
+    setSelectedContractId(null);
+  }, [route.params?.projectId]);
+
   // 1. Load Filter Options
   useEffect(() => {
     loadFilters();

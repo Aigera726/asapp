@@ -366,6 +366,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!user) return { error: 'Не авторизован' };
 
     const id = contractorId.trim();
+    const tax = (bin || '').replace(/\s+/g, '');
+    if (!id && tax) {
+      // Основной путь: налоговый номер организации (БИН / ИИН / VÖEN). Заявку всё равно подтверждает администратор.
+      set({ isLoading: true });
+      try {
+        const { error } = await supabase.schema('mobile').rpc('link_contractor_by_tax', { p_tax: tax });
+        if (error) return { error: error.message };
+        await get().fetchProfile({ force: true });
+        return { error: null };
+      } finally {
+        set({ isLoading: false });
+      }
+    }
     if (!UUID_RE.test(id)) {
       return { error: 'ID контрагента должен быть UUID из карточки договора' };
     }

@@ -25,7 +25,7 @@ import PurchaseRequest from '@/database/models/PurchaseRequest';
 import { T } from '@/theme';
 import { getStatusLabel } from '@/lib/statusLabels';
 import { useSyncStore } from '@/store/syncStore';
-import { deliveryMessage } from '@/i18n/delivery';
+import { deliveryMessage, syncErrorMessage } from '@/i18n/delivery';
 import { notify } from '@/lib/alert';
 import WorkAssignment from '@/database/models/WorkAssignment';
 import EstimateWork from '@/database/models/EstimateWork';
@@ -36,7 +36,7 @@ import type { RefusalCode } from '@/lib/report-refusals';
 import type { TranslationKey } from '@/i18n/messages';
 
 const REFUSAL_TEXT: Record<RefusalCode, TranslationKey> = {
-  overLimit: 'delivery.overLimit', addendum: 'delivery.addendum', assignment: 'delivery.assignment', write: 'delivery.refusedWrite',
+  overLimit: 'delivery.overLimit', addendum: 'delivery.addendum', assignment: 'delivery.assignment', contractPrice: 'delivery.contractPrice', decided: 'delivery.decided', write: 'delivery.refusedWrite',
 };
 type WorkLabel = { name: string; unit: string | null };
 
@@ -153,7 +153,7 @@ function SyncStatusScreen({ pendingReports, syncedReports, allRequests }: Props)
       );
     } catch (err: any) {
       console.error('[SyncScreen] Error:', err);
-      notify(t("home.syncErrorTitle"), deliveryMessage(err, language) || err.message || t("ui.please_try_again"));
+      notify(t("home.syncErrorTitle"), syncErrorMessage(err, language));
     } finally {
       setIsSyncing(false);
     }
@@ -171,7 +171,7 @@ function SyncStatusScreen({ pendingReports, syncedReports, allRequests }: Props)
         console.error('[Reset] Error:', err);
         notify(t('common.error'), err instanceof PendingLocalDataError
           ? t('delivery.resetBlocked', { count: err.count })
-          : deliveryMessage(err, language) || err.message || t('ui.could_not_reset_the_local_database'));
+          : deliveryMessage(err, language) || t('ui.could_not_reset_the_local_database'));
       } finally {
         setIsSyncing(false);
       }
@@ -244,7 +244,8 @@ function SyncStatusScreen({ pendingReports, syncedReports, allRequests }: Props)
               <Text style={styles.reportQty}>{displayQty(report.reportedQuantity, language)} {workUnit(report.assignmentId)}
                 {report.createdAt ? ` · ${report.createdAt.toLocaleDateString(LOCALES[language])}` : ''}</Text>
               <Text style={styles.refusedReason}>{t(REFUSAL_TEXT[refusal.code])}</Text>
-              {!!refusal.detail && refusal.code !== 'addendum' && <Text style={styles.reportQty}>{t('delivery.serverAnswer', { text: refusal.detail })}</Text>}
+              {/* Ответ сервера приходит по-русски: показываем его только в русском интерфейсе и только для неизвестной причины. */}
+              {!!refusal.detail && refusal.code === 'write' && language === 'ru' && <Text style={styles.reportQty}>{t('delivery.serverAnswer', { text: refusal.detail })}</Text>}
               <View style={styles.refusedActions}>
                 <TouchableOpacity accessibilityRole="button" style={styles.refusedBtn} disabled={isSyncing} onPress={() => removeReport(report, true)}>
                   <Text style={styles.refusedBtnText}>{t('delivery.redo')}</Text>

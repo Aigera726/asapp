@@ -357,10 +357,11 @@ async function runSync(_forceFullSync: boolean): Promise<void> {
       // параллельных синхронизациях падало с «Lock ... was stolen».
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError) {
-        throw new Error(`Не удалось получить сессию: ${sessionError.message}`);
+        console.warn('[Sync] Сессия:', sessionError.message);
+        throw new Error('mobile_sync_session');
       }
       if (!session?.user) {
-        throw new Error('Пользователь не авторизован для синхронизации');
+        throw new Error('mobile_sync_unauthorized');
       }
 
       const client = supabase.schema(MOBILE_SCHEMA);
@@ -436,7 +437,9 @@ async function runSync(_forceFullSync: boolean): Promise<void> {
         );
       }
       if (errors.length > 0) {
-        throw new Error(`Ошибка загрузки данных: \n${errors.join('\n')}`);
+        // Технические подробности — в консоль; пользователю — переводимый код (i18n/delivery.ts).
+        console.warn('[Sync] Ошибка загрузки данных:', errors.join('; '));
+        throw new Error(/failed to fetch|network|timeout|fetch failed/i.test(errors.join(' ')) ? 'mobile_sync_network' : 'mobile_sync_pull');
       }
 
       // Витрины — полный снимок. Пропавшие задания не удаляем: на них

@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { getStatusLabel, getStatusColor, formatAmount } from '@/lib/statusLabels';
 import { formatSmartDate } from '@/lib/formatDate';
 import { T } from '@/theme';
+import { syncErrorMessage } from '@/i18n/delivery';
 import { Icon } from '@/components/Icon';
 
 const enhance = withObservables([], () => ({
@@ -27,7 +28,7 @@ interface Props {
 }
 
 const ProcurementListScreen = ({ requests, orders }: Props) => {
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
   const navigation = useNavigation<any>();
   const [activeTab, setActiveTab] = useState<'requests' | 'orders'>('requests');
   const [refreshing, setRefreshing] = useState(false);
@@ -37,7 +38,7 @@ const ProcurementListScreen = ({ requests, orders }: Props) => {
     try {
       await syncDatabase(false);
     } catch (err: any) {
-      Alert.alert(t("home.syncErrorTitle"), err.message ?? t("ui.please_try_again"));
+      Alert.alert(t("home.syncErrorTitle"), syncErrorMessage(err, language));
     } finally {
       setRefreshing(false);
     }

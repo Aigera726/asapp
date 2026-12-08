@@ -41,7 +41,7 @@ import { displayQty, displayDate, unitLabel, demoName, reportError } from '@/i18
 import { useAssignmentTexts } from '@/hooks/useAssignmentTexts';
 import { localizedValue } from '@/lib/assignment-texts';
 import LanguageSelector from '@/components/LanguageSelector';
-import { deliveryMessage } from '@/i18n/delivery';
+import { syncErrorMessage } from '@/i18n/delivery';
 import { pendingAddendumFor } from '@/lib/addendum-block';
 
 const HISTORY_STATUS: Record<VolumeHistoryEntry['status'], { label: TranslationKey; color: string; bg: string }> = {
@@ -303,7 +303,7 @@ export default function ReportFormScreen({ route }: Props) {
         } catch (syncError: any) {
           const selectedLanguage = useLanguageStore.getState().language;
           notify(translate(selectedLanguage, 'report.localTitle'), translate(selectedLanguage, 'report.localSaved')
-            + (syncError?.message ? ' ' + (deliveryMessage(syncError, selectedLanguage) || reportError(syncError.message, selectedLanguage)) : ''));
+            + (syncError?.message ? ' ' + syncErrorMessage(syncError, selectedLanguage) : ''));
         }
       }
       navigation.goBack();

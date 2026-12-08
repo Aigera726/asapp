@@ -53,7 +53,7 @@ export default function OnboardingScreen({ navigation }: Props) {
   const [checking, setChecking] = useState(false);
 
   const handleLink = async () => {
-    if (!contractorId.trim()) {
+    if (!contractorId.trim() && !bin.trim()) {
       notify(t('common.error'), t('onboarding.required'));
       return;
     }
@@ -157,26 +157,11 @@ export default function OnboardingScreen({ navigation }: Props) {
           <Icon name="information-outline" size={18} color={T.colors.info} />
           <Text style={styles.hintText}>
             {t('onboarding.idHint')}
-            {'\n'}
-            <Text style={styles.mono}>c1000000-0000-0000-0000-000000000001</Text>
           </Text>
         </View>
 
         <View style={styles.formCard}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>{t('onboarding.contractorId')}</Text>
-            <TextInput
-              style={[styles.input, styles.inputMono]}
-              value={contractorId}
-              onChangeText={setContractorId}
-              placeholder="00000000-0000-0000-0000-000000000000"
-              placeholderTextColor={T.colors.textMuted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              spellCheck={false}
-            />
-          </View>
-
+          {/* Основное поле — налоговый номер организации (БИН / ИИН / VÖEN); ID контрагента — запасной путь. */}
           <View style={styles.inputGroup}>
             <Text style={styles.label}>{t('onboarding.bin')}</Text>
             <TextInput
@@ -191,6 +176,20 @@ export default function OnboardingScreen({ navigation }: Props) {
             <Text style={styles.fieldHint}>
               {t('onboarding.binHint')}
             </Text>
+          </View>
+
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>{t('onboarding.contractorId')}</Text>
+            <TextInput
+              style={[styles.input, styles.inputMono]}
+              value={contractorId}
+              onChangeText={setContractorId}
+              placeholder="00000000-0000-0000-0000-000000000000"
+              placeholderTextColor={T.colors.textMuted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              spellCheck={false}
+            />
           </View>
 
           <TouchableOpacity

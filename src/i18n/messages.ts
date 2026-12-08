@@ -36,6 +36,11 @@ export function authError(message: string | null | undefined, language: Language
     [/ошибка создания пользователя/i, 'errors.createUser'],
     [/ID контрагента должен быть UUID/i, 'errors.contractorId'],
     [/не авторизован|not authenticated/i, 'errors.notAuthorized'],
+    // Ответы сервера регистрации (sql/usp/04, 07, 19) приходят по-русски или кодом — переводим.
+    [/mobile_contractor_not_found|контрагент с таким id не найден/i, 'errors.contractorNotFound'],
+    [/mobile_contractor_ambiguous/i, 'errors.contractorAmbiguous'],
+    [/бин\/иин не совпадает/i, 'errors.binMismatch'],
+    [/недопустимая роль/i, 'errors.roleNotAllowed'],
   ];
   const match = rules.find(([pattern]) => pattern.test(message || ''));
   // Keep an unrecognized service reason visible instead of disguising it as a network error.
