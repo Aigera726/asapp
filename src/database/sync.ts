@@ -9,6 +9,7 @@ import { actualValue, isEligibleAssignment, readAllView, unavailableAssignments 
 import { canAcknowledge, deliveryFingerprint, onlySyncMetadata, DeliveryError, type DeliveryReceipt, type DeliveryIssue } from '@/lib/sync-delivery';
 import { localReportPhoto, reportPhotoBytes } from '@/lib/report-photo';
 import { useSyncStore } from '@/store/syncStore';
+import { isHeld } from '@/lib/report-refusals';
 import { clearDeliveredCache } from './safe-reset';
 
 /**
@@ -192,6 +193,7 @@ const FAN_OUTS: FanOut[] = [
           decided_at: r.decided_at ?? null,
           decision_comment: r.decision_comment ?? null,
           changes: JSON.stringify(Array.isArray(r.changes) ? r.changes : []),
+          blocked_ids: Array.isArray(r.blocked_assignment_ids) ? JSON.stringify(r.blocked_assignment_ids) : null,
           updated_at: now(),
         },
       ],
@@ -518,6 +520,8 @@ async function runSync(_forceFullSync: boolean): Promise<void> {
         for (const row of all) {
           // Local-only acknowledgement needs no server upsert (and no new photo upload).
           if (onlySyncMetadata(row)) continue;
+          // Отклонённый сервером отчёт сам не уходит повторно (lib/report-refusals.ts): ждёт «Отправить снова».
+          if (table === 'reports' && isHeld(useSyncStore.getState().refusals?.[row.id])) { (rejected[table] ||= []).push(row.id); continue; }
           if (table === 'reports') {
             const assignment = await database.get<WorkAssignment>('work_assignments').find(row.assignment_id).catch(() => null);
             if (!assignment?.isAvailable) { reject(table, row.id, 'assignment'); continue; }

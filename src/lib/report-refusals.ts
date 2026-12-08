@@ -22,6 +22,16 @@ export function refusalOf(issue: DeliveryIssue): RefusalCode | null {
   return 'write';
 }
 
+/**
+ * Отказы, после которых отчёт сам больше не отправляется: повторная отправка без участия прораба могла бы
+ * удвоить объём (он мог уже внести отчёт заново). Цена договора и ДС исправляются в УСП — такие отчёты
+ * уходят сами, как только УСП их примет.
+ */
+export const HELD_REFUSALS: ReadonlySet<RefusalCode> = new Set<RefusalCode>(['overLimit', 'decided', 'write']);
+export function isHeld(refusal: { code: RefusalCode } | undefined | null): boolean {
+  return !!refusal && HELD_REFUSALS.has(refusal.code);
+}
+
 /** Отказы этой отправки дополняют прежние; ошибка связи прежний отказ не стирает. */
 export function mergeRefusals(prev: Record<string, ReportRefusal>, issues: DeliveryIssue[], now: number): Record<string, ReportRefusal> {
   const next = { ...prev };

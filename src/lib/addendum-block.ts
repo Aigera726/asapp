@@ -7,7 +7,8 @@ import { blockingAddendum } from './report-refusals';
 export async function pendingAddendumFor(assignmentId: string): Promise<{ number: number; contractNumber: string | null } | null> {
   try {
     const list = await database.get<ContractAddendum>('contract_addenda').query(Q.where('status', 'PENDING_APPROVAL')).fetch();
-    const found = blockingAddendum(list.map(a => ({ status: a.status, changes: a.changes, number: a.number, contractNumber: a.contractNumber })), assignmentId);
+    // Сервер блокирует объём, если ДС меняет по заданию объём, ресурсы или расценку — то же правило здесь.
+    const found = blockingAddendum(list.map(a => ({ status: a.status, changes: a.blockedIds.map(id => ({ assignment_id: id })), number: a.number, contractNumber: a.contractNumber })), assignmentId);
     return found ? { number: found.number, contractNumber: found.contractNumber } : null;
   } catch {
     return null;
@@ -19,7 +20,7 @@ export async function pendingAddendaByAssignment(): Promise<Map<string, number>>
   const out = new Map<string, number>();
   try {
     const list = await database.get<ContractAddendum>('contract_addenda').query(Q.where('status', 'PENDING_APPROVAL')).fetch();
-    for (const a of list) for (const c of a.changes) if (c.assignment_id && !out.has(c.assignment_id)) out.set(c.assignment_id, a.number);
+    for (const a of list) for (const id of a.blockedIds) if (!out.has(id)) out.set(id, a.number);
   } catch { /* таблицы ДС ещё нет — пометок нет */ }
   return out;
 }

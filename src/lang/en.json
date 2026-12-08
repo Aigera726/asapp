@@ -753,7 +753,7 @@
   "notice.modalFooter": "The volume available to submit has been recalculated for the new volumes.",
   "notice.modalOk": "Got it",
   "delivery.refusedTitle": "Reports not accepted by the server: {count}",
-  "delivery.refusedHint": "These reports stay on the phone but no longer reduce the available volume. Delete the report or enter it again with correct data.",
+  "delivery.refusedHint": "These reports stay on the phone and are no longer sent automatically. Fix the reason and tap “Send again”, enter the report again, or delete it. If the reason is the contract or an addendum, the report will be sent automatically once USP accepts it.",
   "delivery.overLimit": "The volume is more than what is left for the work. Enter the report again with a smaller volume.",
   "delivery.refusedWrite": "The server did not accept the report.",
   "delivery.serverAnswer": "Server response: {text}",
@@ -773,5 +773,10 @@
   "errors.contractorNotFound": "Organization not found. Check the number or enter the contractor ID from the contract (ask the technical department).",
   "errors.contractorAmbiguous": "Several organizations have this number. Enter the contractor ID from the contract (ask the technical department).",
   "errors.binMismatch": "The tax number does not match the organization record. Check the number.",
-  "errors.roleNotAllowed": "This role cannot be chosen when registering in the app. Contact the administrator."
+  "errors.roleNotAllowed": "This role cannot be chosen when registering in the app. Contact the administrator.",
+  "report.workDate": "Work date",
+  "report.today": "Today",
+  "report.yesterday": "Yesterday",
+  "delivery.refusedBadge": "Not accepted",
+  "delivery.resend": "Send again"
 }

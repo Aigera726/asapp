@@ -4,7 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const ts=require('typescript'),root=path.resolve(__dirname,'..');
 const m={exports:{}};
 new Function('require','module','exports',ts.transpileModule(fs.readFileSync(path.join(root,'src/lib/report-refusals.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(()=>({}),m,m.exports);
-const {refusalOf,mergeRefusals,blockingAddendum}=m.exports;
+const {refusalOf,mergeRefusals,blockingAddendum,isHeld}=m.exports;
 const issue=(o)=>({table:'reports',id:'r1',code:'write',...o});
 
 test('server refusal vs lost connection',()=>{
@@ -31,4 +31,10 @@ test('a pending addendum that changes the assignment volume blocks entering it; 
   const list=[{status:'APPROVED',number:1,changes:[{assignment_id:'a'}]},{status:'PENDING_APPROVAL',number:2,changes:[{assignment_id:'b'},{assignment_id:null}]}];
   assert.equal(blockingAddendum(list,'a'),null);
   assert.equal(blockingAddendum(list,'b').number,2);
+});
+
+test('refused reports that could double the volume wait for the foreman; contract/addendum ones retry by themselves',()=>{
+  for (const code of ['overLimit','decided','write']) assert.equal(isHeld({code}),true,code);
+  for (const code of ['contractPrice','addendum','assignment']) assert.equal(isHeld({code}),false,code);
+  assert.equal(isHeld(undefined),false);
 });

@@ -32,7 +32,7 @@ import EstimateWork from '@/database/models/EstimateWork';
 import { useAssignmentTexts } from '@/hooks/useAssignmentTexts';
 import { localizedValue } from '@/lib/assignment-texts';
 import { displayQty, unitLabel } from '@/i18n/work';
-import type { RefusalCode } from '@/lib/report-refusals';
+import { isHeld, type RefusalCode } from '@/lib/report-refusals';
 import type { TranslationKey } from '@/i18n/messages';
 
 const REFUSAL_TEXT: Record<RefusalCode, TranslationKey> = {
@@ -197,9 +197,10 @@ function SyncStatusScreen({ pendingReports, syncedReports, allRequests }: Props)
       <View style={[
         styles.syncBadge,
         item.reportSyncStatus === 'pending_sync' && styles.syncBadgePending,
+        !!refusals[item.id] && styles.syncBadgeRefused,
         item.reportSyncStatus === 'draft' && styles.syncBadgeDraft,
       ]}>
-        <Text style={styles.syncBadgeText}>{syncLabel(item.reportSyncStatus)}</Text>
+        <Text style={styles.syncBadgeText}>{refusals[item.id] ? t('delivery.refusedBadge') : syncLabel(item.reportSyncStatus)}</Text>
       </View>
     </View>
   );
@@ -247,6 +248,9 @@ function SyncStatusScreen({ pendingReports, syncedReports, allRequests }: Props)
               {/* Ответ сервера приходит по-русски: показываем его только в русском интерфейсе и только для неизвестной причины. */}
               {!!refusal.detail && refusal.code === 'write' && language === 'ru' && <Text style={styles.reportQty}>{t('delivery.serverAnswer', { text: refusal.detail })}</Text>}
               <View style={styles.refusedActions}>
+                {isHeld(refusal) && <TouchableOpacity accessibilityRole="button" style={styles.refusedBtn} disabled={isSyncing} onPress={() => { useSyncStore.getState().forgetRefusals([report.id]); void handleSync(false); }}>
+                  <Text style={styles.refusedBtnText}>{t('delivery.resend')}</Text>
+                </TouchableOpacity>}
                 <TouchableOpacity accessibilityRole="button" style={styles.refusedBtn} disabled={isSyncing} onPress={() => removeReport(report, true)}>
                   <Text style={styles.refusedBtnText}>{t('delivery.redo')}</Text>
                 </TouchableOpacity>
@@ -481,6 +485,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     backgroundColor: T.colors.neutralSoft,
   },
+  syncBadgeRefused: { backgroundColor: T.colors.dangerSoft },
   syncBadgePending: {
     backgroundColor: T.colors.warningBorder,
   },

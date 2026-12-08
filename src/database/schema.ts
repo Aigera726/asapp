@@ -1,7 +1,7 @@
 import { appSchema, tableSchema } from '@nozbe/watermelondb';
 
 export const schema = appSchema({
-  version: 15,
+  version: 16,
   tables: [
     // ... (existing tables)
     tableSchema({
@@ -235,6 +235,8 @@ export const schema = appSchema({
         { name: 'geo_lon', type: 'number', isOptional: true },
         { name: 'photo_uri', type: 'string', isOptional: true }, // локальный путь к фото
         { name: 'sync_status', type: 'string' }, // 'draft' | 'pending_sync' | 'synced'
+        // Дата выполнения YYYY-MM-DD в местном времени (mobile.reports.work_date, миграция 20).
+        { name: 'work_date', type: 'string', isOptional: true },
         { name: 'created_at', type: 'number' },
         { name: 'updated_at', type: 'number' },
       ],
@@ -469,6 +471,8 @@ export const schema = appSchema({
         { name: 'decided_at', type: 'number', isOptional: true },
         { name: 'decision_comment', type: 'string', isOptional: true },
         { name: 'changes', type: 'string', isOptional: true },
+        // Задания, которые ДС затрагивает объёмом, ресурсами или расценкой (миграция 20).
+        { name: 'blocked_ids', type: 'string', isOptional: true },
         { name: 'updated_at', type: 'number' },
       ],
     }),

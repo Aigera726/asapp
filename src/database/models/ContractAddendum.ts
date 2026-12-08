@@ -36,7 +36,15 @@ export default class ContractAddendum extends Model {
   @field('decision_comment') decisionComment: string | null;
   /** JSON-массив AddendumChange. */
   @field('changes') changesJson: string | null;
+  /** JSON-массив id заданий, которые ДС затрагивает объёмом, ресурсами или расценкой. */
+  @field('blocked_ids') blockedIdsJson: string | null;
   @readonly @date('updated_at') updatedAt: Date;
+
+  /** Задания, по которым ДС на согласовании блокирует объём; на старом сервере — задания из changes. */
+  get blockedIds(): string[] {
+    try { const list = JSON.parse(this.blockedIdsJson || 'null'); if (Array.isArray(list)) return list.filter(Boolean); } catch { /* старый снимок */ }
+    return this.changes.map(c => c.assignment_id).filter((id): id is string => !!id);
+  }
 
   get changes(): AddendumChange[] {
     try { const list = JSON.parse(this.changesJson || '[]'); return Array.isArray(list) ? list : []; } catch { return []; }

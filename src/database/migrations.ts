@@ -3,6 +3,14 @@ import { schemaMigrations, createTable, addColumns } from '@nozbe/watermelondb/S
 export const migrations = schemaMigrations({
   migrations: [
     {
+      // Дата выполнения в отчёте и все задания, заблокированные ДС на согласовании (sql/usp/20).
+      toVersion: 16,
+      steps: [
+        addColumns({ table: 'reports', columns: [{ name: 'work_date', type: 'string', isOptional: true }] }),
+        addColumns({ table: 'contract_addenda', columns: [{ name: 'blocked_ids', type: 'string', isOptional: true }] }),
+      ],
+    },
+    {
       // Договор на вкладке «Работы»: сумма, валюта и сроки (mobile.v_assignments, миграция 18).
       toVersion: 15,
       steps: [

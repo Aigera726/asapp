@@ -37,7 +37,8 @@ import { loadWorkVolume, loadLiveWorkVolume, WorkVolume, VolumeHistoryEntry } fr
 import { syncDatabase } from '@/database/sync';
 import { useTranslation, useLanguageStore } from '@/i18n';
 import { translate, type TranslationKey, type TranslationParams } from '@/i18n/messages';
-import { displayQty, displayDate, unitLabel, demoName, reportError } from '@/i18n/work';
+import { displayQty, displayDate, unitLabel, demoName, reportError, LOCALES } from '@/i18n/work';
+import { localIsoDate, recentWorkDates } from '@/lib/work-date';
 import { useAssignmentTexts } from '@/hooks/useAssignmentTexts';
 import { localizedValue } from '@/lib/assignment-texts';
 import LanguageSelector from '@/components/LanguageSelector';
@@ -90,6 +91,8 @@ export default function ReportFormScreen({ route }: Props) {
   const [editedQty, setEditedQty] = useState<Record<string, string>>({});
   // Прораб вводит либо фактическое количество, либо фактическую норму (тогда количество = норма × объём).
   const [byNorm, setByNorm] = useState(false);
+  // Дата выполнения по местному времени (не UTC): по умолчанию сегодня, можно выбрать прошлый день.
+  const [workDate, setWorkDate] = useState(() => localIsoDate(new Date()));
   const [editedNorm, setEditedNorm] = useState<Record<string, string>>({});
   // Остаток материалов по смете с сервера; null — нет связи или представление не создано.
   const [usage, setUsage] = useState<MaterialUsage | null>(null);
@@ -289,6 +292,7 @@ export default function ReportFormScreen({ route }: Props) {
           record.photoUri = savedPhoto;
           record.reportSyncStatus = 'pending_sync';
           record.createdAt = new Date();
+          record.workDate = workDate;
         });
 
 
@@ -448,6 +452,23 @@ export default function ReportFormScreen({ route }: Props) {
               </View>
 
               <ReportPricePreview assignmentId={assignmentId} quantity={workQty} demo={isDemoMode} />
+
+              <View style={styles.section}>
+                <Text style={styles.label}>{t('report.workDate')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateChips}>
+                  {recentWorkDates().map(({ iso, date }, i) => {
+                    const active = iso === workDate;
+                    const label = i === 0 ? t('report.today') : i === 1 ? t('report.yesterday')
+                      : date.toLocaleDateString(LOCALES[language], { weekday: 'short', day: '2-digit', month: '2-digit' });
+                    return (
+                      <TouchableOpacity key={iso} accessibilityRole="button" accessibilityState={{ selected: active }}
+                        style={[styles.dateChip, active && styles.dateChipActive]} onPress={() => setWorkDate(iso)}>
+                        <Text style={[styles.dateChipText, active && styles.dateChipTextActive]}>{label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </ScrollView>
+              </View>
 
               {/* Ресурсы фактической сметы */}
               {writeOffLines.length > 0 && (
@@ -667,6 +688,11 @@ const styles = StyleSheet.create({
   unitText: { maxWidth: '45%', color: E.muted, fontSize: 14, fontWeight: '500' },
   inputFooter: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   fillAll: { fontSize: 12, fontWeight: '600', color: E.blue, marginTop: 8 },
+  dateChips: { gap: 8, paddingRight: 8 },
+  dateChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: E.line, backgroundColor: E.surface },
+  dateChipActive: { borderColor: E.blue, backgroundColor: E.soft },
+  dateChipText: { fontSize: 13, color: E.ink },
+  dateChipTextActive: { color: E.blue, fontWeight: '600' },
 
   emptyNote: { flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: S.lineStrong },
   emptyNoteText: { flex: 1, fontSize: 12, lineHeight: 18, color: E.muted },

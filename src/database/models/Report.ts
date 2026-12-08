@@ -17,6 +17,8 @@ export default class Report extends Model {
   @field('geo_lon') geoLon: number | null;
   @field('photo_uri') photoUri: string | null;
   @field('sync_status') reportSyncStatus: ReportSyncStatus;
+  /** Дата выполнения YYYY-MM-DD (местная); null — старые отчёты, сервер берёт дату сохранения. */
+  @field('work_date') workDate: string | null;
   @date('created_at') createdAt: Date | null;
   @readonly @date('updated_at') updatedAt: Date;
 }

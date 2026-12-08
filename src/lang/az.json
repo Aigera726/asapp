@@ -753,7 +753,7 @@
   "notice.modalFooter": "Göndərilə bilən həcm artıq yeni həcmlərə görə yenidən hesablanıb.",
   "notice.modalOk": "Aydındır",
   "delivery.refusedTitle": "Serverin qəbul etmədiyi hesabatlar: {count}",
-  "delivery.refusedHint": "Bu hesabatlar telefonda qalır, lakin artıq mövcud həcmi azaltmır. Hesabatı silin və ya düzgün məlumatlarla yenidən daxil edin.",
+  "delivery.refusedHint": "Bu hesabatlar telefonda qalır və artıq avtomatik göndərilmir. Səbəbi aradan qaldırıb «Yenidən göndər» düyməsini basın, hesabatı yenidən daxil edin və ya silin. Səbəb müqavilə və ya əlavə razılaşmadırsa, USP qəbul edən kimi hesabat özü göndəriləcək.",
   "delivery.overLimit": "Həcm iş üzrə qalandan çoxdur. Hesabatı daha kiçik həcmlə yenidən daxil edin.",
   "delivery.refusedWrite": "Server hesabatı qəbul etmədi.",
   "delivery.serverAnswer": "Serverin cavabı: {text}",
@@ -773,5 +773,10 @@
   "errors.contractorNotFound": "Təşkilat tapılmadı. Nömrəni yoxlayın və ya müqavilədəki podratçı ID-sini daxil edin (texniki şöbədən soruşun).",
   "errors.contractorAmbiguous": "Bu nömrə ilə bir neçə təşkilat tapıldı. Müqavilədəki podratçı ID-sini daxil edin (texniki şöbədən soruşun).",
   "errors.binMismatch": "Vergi nömrəsi təşkilatın kartı ilə uyğun gəlmir. Nömrəni yoxlayın.",
-  "errors.roleNotAllowed": "Bu rolu tətbiqdə qeydiyyat zamanı seçmək olmaz. Administratora müraciət edin."
+  "errors.roleNotAllowed": "Bu rolu tətbiqdə qeydiyyat zamanı seçmək olmaz. Administratora müraciət edin.",
+  "report.workDate": "İcra tarixi",
+  "report.today": "Bu gün",
+  "report.yesterday": "Dünən",
+  "delivery.refusedBadge": "Qəbul edilmədi",
+  "delivery.resend": "Yenidən göndər"
 }
