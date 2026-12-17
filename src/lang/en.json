@@ -705,6 +705,7 @@
   "photo.secureCamera": "The browser camera requires HTTPS. You can choose a gallery photo or open the app in Expo Go.",
   "login.sessionExpired": "Your session has ended. Sign in again. Unsent reports are saved on this device.",
   "login.restoreFailed": "Could not restore your sign-in. Check your connection and sign in again. Unsent reports are saved on this device.",
+  "login.notMobile": "This EcoPro account is not registered in the mobile app. Register in the app or contact the administrator.",
   "report.resourcesByNorm": "Materials from estimate norms",
   "report.totalEstimateResource": "Estimate total for the entire work: {quantity} {unit}",
   "report.actualResourceQuantity": "Actual quantity",

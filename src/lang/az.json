@@ -705,6 +705,7 @@
   "photo.secureCamera": "Brauzerdə kamera üçün HTTPS tələb olunur. Qalereyadan şəkil seçə və ya tətbiqi Expo Go-da aça bilərsiniz.",
   "login.sessionExpired": "Sessiya bitib. Yenidən daxil olun. Göndərilməmiş hesabatlar cihazda saxlanılıb.",
   "login.restoreFailed": "Girişi bərpa etmək mümkün olmadı. Bağlantını yoxlayın və yenidən daxil olun. Göndərilməmiş hesabatlar cihazda saxlanılıb.",
+  "login.notMobile": "Bu EcoPro hesabı mobil tətbiqdə qeydiyyatdan keçməyib. Tətbiqdə qeydiyyatdan keçin və ya administratora müraciət edin.",
   "report.resourcesByNorm": "Smeta normalarına görə materiallar",
   "report.totalEstimateResource": "Bütün iş üçün smeta üzrə cəmi: {quantity} {unit}",
   "report.actualResourceQuantity": "Faktiki miqdar",

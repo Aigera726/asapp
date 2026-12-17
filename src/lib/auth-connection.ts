@@ -1,6 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 
-export type SessionNotice = 'expired' | 'restoreFailed' | null;
+// notMobile — аккаунт EcoPro без роли мобилки: вход в приложение закрыт (store/authStore.ts loadProfile).
+export type SessionNotice = 'expired' | 'restoreFailed' | 'notMobile' | null;
 // The SDK logs this handled sign-out as an error. Keep the console record for diagnostics;
 // only replace its development overlay with the translated sign-in explanation.
 export const HANDLED_SESSION_LOGS = [/Invalid Refresh Token: (Refresh Token Not Found|Already Used)/i];

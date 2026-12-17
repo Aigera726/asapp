@@ -4,6 +4,7 @@ import { Session, User } from '@supabase/supabase-js';
 import { purgeDemoDataIfPresent } from '@/lib/demoData';
 import { apiEndpoint } from '@/lib/api';
 import { DEMO_BUILD } from '@/lib/demoBuild';
+import { useSessionNoticeStore } from '@/store/sessionNoticeStore';
 
 /**
  * Роли из enum public.user_role.
@@ -409,6 +410,9 @@ type AuthSet = (partial: Partial<AuthState>) => void;
 type AuthGet = () => AuthState;
 
 /** Тело fetchProfile. Вынесено, чтобы дедупликация читалась в одном месте. */
+// Роли, которые заводит регистрация мобилки (sql/usp/07_registration_hardening.sql); у EcoPro роли свои (admin, director…).
+const MOBILE_ROLES = ['CONTRACTOR', 'STOREKEEPER', 'TECH_SUPERVISOR'];
+
 async function loadProfile(set: AuthSet, get: AuthGet): Promise<void> {
   const { user } = get();
   if (!user) return;
@@ -469,6 +473,17 @@ async function loadProfile(set: AuthSet, get: AuthGet): Promise<void> {
     linkRes.error?.message ??
     contractorRes.error?.message ??
     null;
+
+  // В мобилку входят только зарегистрированные в приложении (роли мобилки), администраторы мобилки
+  // и уже привязанные к организации. Остальные аккаунты EcoPro (общая база пользователей) — выход
+  // с пояснением на экране входа. Если профиль прочитать не удалось — не выкидываем (ошибка видна ниже).
+  const effectiveRole = profile?.role ?? recoveredRole ?? user.user_metadata?.role ?? null;
+  const allowed = adminRes.data === true || MOBILE_ROLES.includes(effectiveRole) || !!contractor?.contractor_id;
+  if (!profileError && !allowed) {
+    await get().signOut();
+    useSessionNoticeStore.getState().setNotice('notMobile');
+    return;
+  }
 
   set({
     role:
